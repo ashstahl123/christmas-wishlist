@@ -140,6 +140,17 @@
     </div>
   </article>
 
+  <article class="card" data-id="prada-wristlet-pouch">
+    <div class="photo"><img src="img/prada-wristlet-pouch.jpg" alt="Prada Re-Nylon and Saffiano Pouch with Wrist Strap, Black" width="400" height="400" loading="lazy" decoding="async"></div>
+    <h2>Prada Re-Nylon and Saffiano Pouch with Wrist Strap, Black</h2>
+    <p class="price">$1,200.00 <small>+ tax</small></p>
+    <p class="store">Prada (also at Saks, same price)</p>
+    <div class="actions">
+      <a class="btn buy" href="https://www.prada.com/us/en/p/re-nylon-and-saffiano-pouch/2NE006_2DMH_F0002" target="_blank" rel="noopener noreferrer">Buy</a>
+      <button class="btn claim" type="button">I bought this</button>
+    </div>
+  </article>
+
   <article class="card" data-id="lv-damier-toiletry-bag">
     <div class="photo"><img src="img/lv-damier-toiletry-bag.jpg" alt="Louis Vuitton Damier Ebene Toiletry Bag" width="400" height="400" loading="lazy" decoding="async"></div>
     <h2>Louis Vuitton Damier Ebene Toiletry Bag</h2>
@@ -425,9 +436,13 @@
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (res.taken) taken = res.taken;
-        var mine = getMine().filter(function (x) { return x !== id; });
-        if (res.ok && action === 'claim') mine.push(id);
-        setMine(mine);
+        // Only change this device's list when the server confirms it.
+        // A "taken" reply must never drop a gift this device already claimed.
+        if (res.ok || res.error === 'not_taken') {
+          var mine = getMine().filter(function (x) { return x !== id; });
+          if (res.ok && action === 'claim') mine.push(id);
+          setMine(mine);
+        }
         if (!res.ok) {
           if (res.error === 'taken') say('Someone else just marked that one as bought. Thanks for checking!');
           else if (res.error === 'wrong_token') say('Only the phone or computer that marked this gift can undo it.');
